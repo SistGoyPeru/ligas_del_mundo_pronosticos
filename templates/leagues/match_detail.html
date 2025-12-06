@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ match }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1.5rem;">
+    <a href="{% url 'league_detail' match.league.id %}" class="btn btn-secondary" style="margin-bottom: 1rem;">
+        <i class="fas fa-arrow-left"></i> Volver a {{ match.league.name }}
+    </a>
+</div>
+
+<!-- Match Header -->
+<div class="card" style="margin-bottom: 1.5rem; text-align: center; padding: 2rem;">
+    <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+        <i class="fas fa-trophy"></i> {{ match.league.name }} - Jornada {{ match.matchday }}
+    </p>
+
+    <div style="display: flex; justify-content: center; align-items: center; gap: 3rem; margin-bottom: 1.5rem;">
+        <div style="text-align: center;">
+            <h2 style="font-size: 1.5rem;">{{ match.home_team.name }}</h2>
+            <span class="badge badge-success">Local</span>
+        </div>
+
+        <div style="text-align: center;">
+            {% if match.status == 'finished' %}
+            <div style="font-size: 3rem; font-weight: 800; color: var(--accent-yellow);">
+                {{ match.home_goals }} - {{ match.away_goals }}
+            </div>
+            <span class="badge badge-success">Finalizado</span>
+            {% else %}
+            <div style="font-size: 1.5rem; color: var(--text-muted);">VS</div>
+            <div style="margin-top: 0.5rem; color: var(--text-secondary);">
+                <i class="fas fa-calendar"></i> {{ match.date }}<br>
+                <i class="fas fa-clock"></i> {{ match.time }}
+            </div>
+            {% endif %}
+        </div>
+
+        <div style="text-align: center;">
+            <h2 style="font-size: 1.5rem;">{{ match.away_team.name }}</h2>
+            <span class="badge badge-warning">Visitante</span>
+        </div>
+    </div>
+</div>
+
+{% if match.prediction %}
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-chart-pie"></i> Predicción (Método Poisson)</h3>
+    </div>
+    <div class="card-body">
+        <!-- Goles Esperados -->
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h4 style="color: var(--text-secondary); margin-bottom: 1rem;">Goles Esperados</h4>
+            <div style="display: flex; justify-content: center; gap: 3rem;">
+                <div class="stat-card" style="min-width: 150px;">
+                    <div class="stat-value">{{ match.prediction.expected_home_goals|floatformat:2 }}</div>
+                    <div class="stat-label">{{ match.home_team.name }}</div>
+                </div>
+                <div class="stat-card" style="min-width: 150px;">
+                    <div class="stat-value">{{ match.prediction.expected_away_goals|floatformat:2 }}</div>
+                    <div class="stat-label">{{ match.away_team.name }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cuotas 1X2 -->
+        <div style="margin-bottom: 2rem;">
+            <h4 style="color: var(--text-secondary); margin-bottom: 1rem; text-align: center;">Cuotas 1X2</h4>
+            <div style="display: flex; justify-content: center; gap: 1rem;">
+                <div class="odd-btn" style="flex: 1; max-width: 150px; padding: 1rem;">
+                    <div class="odd-label">1 - {{ match.home_team.name }}</div>
+                    <div class="odd-value" style="font-size: 1.5rem;">{{ match.prediction.odds_home }}</div>
+                    <div style="color: var(--text-secondary); font-size: 0.8rem;">{{
+                        match.prediction.prob_home|floatformat:1 }}%</div>
+                </div>
+                <div class="odd-btn" style="flex: 1; max-width: 150px; padding: 1rem;">
+                    <div class="odd-label">X - Empate</div>
+                    <div class="odd-value" style="font-size: 1.5rem;">{{ match.prediction.odds_draw }}</div>
+                    <div style="color: var(--text-secondary); font-size: 0.8rem;">{{
+                        match.prediction.prob_draw|floatformat:1 }}%</div>
+                </div>
+                <div class="odd-btn" style="flex: 1; max-width: 150px; padding: 1rem;">
+                    <div class="odd-label">2 - {{ match.away_team.name }}</div>
+                    <div class="odd-value" style="font-size: 1.5rem;">{{ match.prediction.odds_away }}</div>
+                    <div style="color: var(--text-secondary); font-size: 0.8rem;">{{
+                        match.prediction.prob_away|floatformat:1 }}%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Over/Under y BTTS -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+            <div>
+                <h4 style="color: var(--text-secondary); margin-bottom: 1rem;">Over/Under</h4>
+                <table class="table">
+                    <tr>
+                        <td>Over 0.5</td>
+                        <td style="text-align: right; color: var(--accent-yellow);">{{
+                            match.prediction.prob_over_05|floatformat:1 }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Over 1.5</td>
+                        <td style="text-align: right; color: var(--accent-yellow);">{{
+                            match.prediction.prob_over_15|floatformat:1 }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Over 2.5</td>
+                        <td style="text-align: right; color: var(--accent-yellow);">{{
+                            match.prediction.prob_over_25|floatformat:1 }}%</td>
+                    </tr>
+                    <tr>
+                        <td>Over 3.5</td>
+                        <td style="text-align: right; color: var(--accent-yellow);">{{
+                            match.prediction.prob_over_35|floatformat:1 }}%</td>
+                    </tr>
+                </table>
+            </div>
+            <div>
+                <h4 style="color: var(--text-secondary); margin-bottom: 1rem;">BTTS & Doble Oportunidad</h4>
+                <table class="table">
+                    <tr>
+                        <td>BTTS Sí</td>
+                        <td style="text-align: right; color: var(--accent-yellow);">{{
+                            match.prediction.prob_btts_yes|floatformat:1 }}%</td>
+                    </tr>
+                    <tr>
+                        <td>BTTS No</td>
+                        <td style="text-align: right; color: var(--accent-yellow);">{{
+                            match.prediction.prob_btts_no|floatformat:1 }}%</td>
+                    </tr>
+                    <tr>
+                        <td>1X (Local no pierde)</td>
+                        <td style="text-align: right; color: var(--accent-yellow);">{{
+                            match.prediction.prob_1x|floatformat:1 }}%</td>
+                    </tr>
+                    <tr>
+                        <td>X2 (Visita no pierde)</td>
+                        <td style="text-align: right; color: var(--accent-yellow);">{{
+                            match.prediction.prob_x2|floatformat:1 }}%</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Resultado más probable -->
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <h4 style="color: var(--text-secondary); margin-bottom: 0.5rem;">Resultado Más Probable</h4>
+            <div class="stat-card" style="display: inline-block; padding: 1.5rem 3rem;">
+                <div class="stat-value" style="font-size: 2.5rem;">{{ match.prediction.most_likely_score }}</div>
+                <div class="stat-label">{{ match.prediction.most_likely_score_prob|floatformat:1 }}% de probabilidad
+                </div>
+            </div>
+        </div>
+
+        <!-- Recomendación -->
+        {% if match.prediction.recommended_bet %}
+        <div
+            style="text-align: center; padding: 1.5rem; background: linear-gradient(135deg, rgba(0, 214, 50, 0.1) 0%, rgba(0, 168, 40, 0.1) 100%); border-radius: 12px; border: 1px solid var(--accent-green);">
+            <h4 style="color: var(--accent-green); margin-bottom: 0.5rem;">
+                <i class="fas fa-star"></i> Recomendación de Apuesta
+            </h4>
+            <div style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary);">
+                {{ match.prediction.recommended_bet }}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Estadísticas de Equipos -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-home"></i> {{ match.home_team.name }}</h3>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <tr>
+                    <td>Partidos Jugados</td>
+                    <td style="text-align: right; font-weight: 600;">{{ match.home_team.matches_played }}</td>
+                </tr>
+                <tr>
+                    <td>Victorias/Empates/Derrotas</td>
+                    <td style="text-align: right; font-weight: 600;">{{ match.home_team.wins }}/{{ match.home_team.draws
+                        }}/{{ match.home_team.losses }}</td>
+                </tr>
+                <tr>
+                    <td>Goles F/C</td>
+                    <td style="text-align: right; font-weight: 600;">{{ match.home_team.goals_for }}/{{
+                        match.home_team.goals_against }}</td>
+                </tr>
+                <tr>
+                    <td>Puntos</td>
+                    <td style="text-align: right; font-weight: 600; color: var(--accent-green);">{{
+                        match.home_team.points }}</td>
+                </tr>
+                <tr>
+                    <td>KPI</td>
+                    <td style="text-align: right; font-weight: 600; color: var(--accent-yellow);">{{ match.home_team.kpi
+                        }}</td>
+                </tr>
+                <tr>
+                    <td>Fuerza Ataque Local</td>
+                    <td style="text-align: right; font-weight: 600;">{{
+                        match.home_team.attack_strength_home|floatformat:2 }}</td>
+                </tr>
+                <tr>
+                    <td>Fuerza Defensa Local</td>
+                    <td style="text-align: right; font-weight: 600;">{{
+                        match.home_team.defense_strength_home|floatformat:2 }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-plane"></i> {{ match.away_team.name }}</h3>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <tr>
+                    <td>Partidos Jugados</td>
+                    <td style="text-align: right; font-weight: 600;">{{ match.away_team.matches_played }}</td>
+                </tr>
+                <tr>
+                    <td>Victorias/Empates/Derrotas</td>
+                    <td style="text-align: right; font-weight: 600;">{{ match.away_team.wins }}/{{ match.away_team.draws
+                        }}/{{ match.away_team.losses }}</td>
+                </tr>
+                <tr>
+                    <td>Goles F/C</td>
+                    <td style="text-align: right; font-weight: 600;">{{ match.away_team.goals_for }}/{{
+                        match.away_team.goals_against }}</td>
+                </tr>
+                <tr>
+                    <td>Puntos</td>
+                    <td style="text-align: right; font-weight: 600; color: var(--accent-green);">{{
+                        match.away_team.points }}</td>
+                </tr>
+                <tr>
+                    <td>KPI</td>
+                    <td style="text-align: right; font-weight: 600; color: var(--accent-yellow);">{{ match.away_team.kpi
+                        }}</td>
+                </tr>
+                <tr>
+                    <td>Fuerza Ataque Visita</td>
+                    <td style="text-align: right; font-weight: 600;">{{
+                        match.away_team.attack_strength_away|floatformat:2 }}</td>
+                </tr>
+                <tr>
+                    <td>Fuerza Defensa Visita</td>
+                    <td style="text-align: right; font-weight: 600;">{{
+                        match.away_team.defense_strength_away|floatformat:2 }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="layout">
+    <!-- Sidebar con ligas -->
+    <aside class="sidebar">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-trophy"></i> Ligas</h3>
+                <a href="{% url 'admin:leagues_league_add' %}" class="btn btn-primary"
+                    style="padding: 0.3rem 0.6rem; font-size: 0.75rem;">
+                    <i class="fas fa-plus"></i>
+                </a>
+            </div>
+            <ul class="league-list">
+                {% for league in leagues %}
+                <a href="{% url 'league_detail' league.id %}" class="league-item">
+                    <span class="league-flag">⚽</span>
+                    <div>
+                        <div class="league-name">{{ league.name }}</div>
+                        <small style="color: var(--text-muted);">{{ league.country }}</small>
+                    </div>
+                </a>
+                {% empty %}
+                <li class="league-item" style="color: var(--text-muted);">
+                    No hay ligas. <a href="{% url 'admin:leagues_league_add' %}">Añadir una</a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <div class="main-content">
+        <!-- Estadísticas -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ total_leagues }}</div>
+                <div class="stat-label">Ligas Activas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ total_matches }}</div>
+                <div class="stat-label">Partidos Totales</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">{{ total_predictions }}</div>
+                <div class="stat-label">Predicciones</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" style="color: var(--accent-yellow);">78.85%</div>
+                <div class="stat-label">Precisión Global</div>
+            </div>
+        </div>
+
+        <!-- Partidos de Hoy -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-calendar-day"></i> Partidos de Hoy</h3>
+                <a href="{% url 'predictions' %}?date=today" class="btn btn-secondary"
+                    style="padding: 0.3rem 0.6rem; font-size: 0.75rem;">
+                    Ver todos
+                </a>
+            </div>
+            <div class="card-body">
+                {% for match in today_matches %}
+                <a href="{% url 'match_detail' match.id %}" class="match-card"
+                    style="display: block; text-decoration: none; color: inherit;">
+                    <div class="match-teams">
+                        <div class="team team-home">
+                            <span>{{ match.home_team.name }}</span>
+                        </div>
+                        <div class="vs">{{ match.time|default:"vs" }}</div>
+                        <div class="team team-away">
+                            <span>{{ match.away_team.name }}</span>
+                        </div>
+                    </div>
+                    <div class="match-info">
+                        <span><i class="fas fa-trophy"></i> {{ match.league.name }}</span>
+                        {% if match.prediction %}
+                        <div class="odds-container">
+                            <div class="odd-btn">
+                                <div class="odd-label">1</div>
+                                <div class="odd-value">{{ match.prediction.odds_home }}</div>
+                            </div>
+                            <div class="odd-btn">
+                                <div class="odd-label">X</div>
+                                <div class="odd-value">{{ match.prediction.odds_draw }}</div>
+                            </div>
+                            <div class="odd-btn">
+                                <div class="odd-label">2</div>
+                                <div class="odd-value">{{ match.prediction.odds_away }}</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if match.prediction.recommended_bet %}
+                    <div style="margin-top: 0.5rem;">
+                        <span class="recommendation">💡 {{ match.prediction.recommended_bet }}</span>
+                    </div>
+                    {% endif %}
+                </a>
+                {% empty %}
+                <p style="color: var(--text-muted); text-align: center; padding: 2rem;">
+                    No hay partidos programados para hoy
+                </p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Próximos Partidos -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-calendar-alt"></i> Próximos Partidos</h3>
+                <a href="{% url 'predictions' %}" class="btn btn-secondary"
+                    style="padding: 0.3rem 0.6rem; font-size: 0.75rem;">
+                    Ver todos
+                </a>
+            </div>
+            <div class="card-body">
+                {% for match in upcoming_matches %}
+                <a href="{% url 'match_detail' match.id %}" class="match-card"
+                    style="display: block; text-decoration: none; color: inherit;">
+                    <div class="match-teams">
+                        <div class="team team-home">
+                            <span>{{ match.home_team.name }}</span>
+                        </div>
+                        <div class="vs">{{ match.date }} {{ match.time }}</div>
+                        <div class="team team-away">
+                            <span>{{ match.away_team.name }}</span>
+                        </div>
+                    </div>
+                    <div class="match-info">
+                        <span><i class="fas fa-trophy"></i> {{ match.league.name }}</span>
+                        {% if match.prediction %}
+                        <div class="odds-container">
+                            <div class="odd-btn">
+                                <div class="odd-label">1</div>
+                                <div class="odd-value">{{ match.prediction.odds_home }}</div>
+                            </div>
+                            <div class="odd-btn">
+                                <div class="odd-label">X</div>
+                                <div class="odd-value">{{ match.prediction.odds_draw }}</div>
+                            </div>
+                            <div class="odd-btn">
+                                <div class="odd-label">2</div>
+                                <div class="odd-value">{{ match.prediction.odds_away }}</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if match.prediction.recommended_bet %}
+                    <div style="margin-top: 0.5rem;">
+                        <span class="recommendation">💡 {{ match.prediction.recommended_bet }}</span>
+                    </div>
+                    {% endif %}
+                </a>
+                {% empty %}
+                <p style="color: var(--text-muted); text-align: center; padding: 2rem;">
+                    Añade una liga para ver partidos
+                </p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Resultados Recientes -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-check-circle"></i> Resultados Recientes</h3>
+            </div>
+            <div class="card-body">
+                {% for match in recent_results %}
+                <div class="match-card">
+                    <div class="match-teams">
+                        <div class="team team-home">
+                            <span>{{ match.home_team.name }}</span>
+                        </div>
+                        <div class="vs" style="font-weight: 700; color: var(--accent-yellow);">
+                            {{ match.home_goals }} - {{ match.away_goals }}
+                        </div>
+                        <div class="team team-away">
+                            <span>{{ match.away_team.name }}</span>
+                        </div>
+                    </div>
+                    <div class="match-info">
+                        <span><i class="fas fa-trophy"></i> {{ match.league.name }}</span>
+                        <span class="badge badge-success">Finalizado</span>
+                    </div>
+                </div>
+                {% empty %}
+                <p style="color: var(--text-muted); text-align: center; padding: 2rem;">
+                    No hay resultados recientes
+                </p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

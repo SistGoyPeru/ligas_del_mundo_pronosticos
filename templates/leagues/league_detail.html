@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ league.name }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+    <div>
+        <h1 style="font-size: 1.75rem; margin-bottom: 0.25rem;">
+            <i class="fas fa-trophy" style="color: var(--accent-yellow);"></i> {{ league.name }}
+        </h1>
+        <p style="color: var(--text-secondary);">{{ league.country }}</p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+        <a href="{% url 'update_league' league.id %}" class="btn btn-primary">
+            <i class="fas fa-sync-alt"></i> Actualizar Datos
+        </a>
+        <a href="{% url 'home' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver
+        </a>
+    </div>
+</div>
+
+{% if league.last_updated %}
+<div class="alert alert-success" style="margin-bottom: 1rem;">
+    <i class="fas fa-clock"></i> Última actualización: {{ league.last_updated }}
+</div>
+{% endif %}
+
+<!-- Backtesting -->
+{% if backtest %}
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-chart-bar"></i> Precisión del Modelo (Backtesting)</h3>
+        <span class="badge badge-success" style="font-size: 1rem;">{{ backtest.global_accuracy|floatformat:1 }}%</span>
+    </div>
+    <div class="card-body">
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+            <div class="stat-card">
+                <div class="stat-value" style="font-size: 1.5rem;">{{ backtest.accuracy_1x2|floatformat:1 }}%</div>
+                <div class="stat-label">1X2</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" style="font-size: 1.5rem;">{{ backtest.accuracy_over_25|floatformat:1 }}%</div>
+                <div class="stat-label">Over 2.5</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" style="font-size: 1.5rem;">{{ backtest.accuracy_btts_yes|floatformat:1 }}%</div>
+                <div class="stat-label">BTTS Sí</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" style="font-size: 1.5rem;">{{ backtest.accuracy_1x|floatformat:1 }}%</div>
+                <div class="stat-label">1X</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Tabla de Posiciones -->
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-list-ol"></i> Tabla de Posiciones</h3>
+    </div>
+    <div style="overflow-x: auto;">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Equipo</th>
+                    <th>PJ</th>
+                    <th>PG</th>
+                    <th>PE</th>
+                    <th>PP</th>
+                    <th>GF</th>
+                    <th>GC</th>
+                    <th>DG</th>
+                    <th>PTS</th>
+                    <th>KPI</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for team in standings %}
+                <tr
+                    class="{% if forloop.counter <= 3 %}position-1{% elif forloop.counter > standings|length|add:'-3' %}position-relegation{% endif %}">
+                    <td>
+                        {% if forloop.counter == 1 %}🥇
+                        {% elif forloop.counter == 2 %}🥈
+                        {% elif forloop.counter == 3 %}🥉
+                        {% elif forloop.counter > standings|length|add:'-3' %}🔴
+                        {% else %}{{ forloop.counter }}
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ team.name }}</strong></td>
+                    <td>{{ team.matches_played }}</td>
+                    <td>{{ team.wins }}</td>
+                    <td>{{ team.draws }}</td>
+                    <td>{{ team.losses }}</td>
+                    <td>{{ team.goals_for }}</td>
+                    <td>{{ team.goals_against }}</td>
+                    <td>{% if team.goal_difference > 0 %}+{% endif %}{{ team.goal_difference }}</td>
+                    <td><strong>{{ team.points }}</strong></td>
+                    <td style="color: var(--accent-yellow);">{{ team.kpi }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="11" style="text-align: center; color: var(--text-muted);">
+                        No hay equipos. Actualiza los datos de la liga.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+    <!-- Próximos Partidos -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-calendar-alt"></i> Próximos Partidos</h3>
+        </div>
+        <div class="card-body">
+            {% for match in upcoming %}
+            <a href="{% url 'match_detail' match.id %}" class="match-card"
+                style="display: block; text-decoration: none; color: inherit;">
+                <div class="match-teams" style="font-size: 0.9rem;">
+                    <div class="team team-home">{{ match.home_team.name }}</div>
+                    <div class="vs">{{ match.date }}</div>
+                    <div class="team team-away">{{ match.away_team.name }}</div>
+                </div>
+                {% if match.prediction %}
+                <div class="match-info">
+                    <span class="recommendation" style="font-size: 0.75rem;">💡 {{ match.prediction.recommended_bet
+                        }}</span>
+                </div>
+                {% endif %}
+            </a>
+            {% empty %}
+            <p style="color: var(--text-muted); text-align: center;">No hay partidos programados</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Resultados -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-check-circle"></i> Últimos Resultados</h3>
+        </div>
+        <div class="card-body">
+            {% for match in results %}
+            <div class="match-card">
+                <div class="match-teams" style="font-size: 0.9rem;">
+                    <div class="team team-home">{{ match.home_team.name }}</div>
+                    <div class="vs" style="font-weight: 700; color: var(--accent-yellow);">
+                        {{ match.home_goals }} - {{ match.away_goals }}
+                    </div>
+                    <div class="team team-away">{{ match.away_team.name }}</div>
+                </div>
+            </div>
+            {% empty %}
+            <p style="color: var(--text-muted); text-align: center;">No hay resultados</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Predicciones{% endblock %}
+
+{% block content %}
+<div
+    style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <h1 style="font-size: 1.75rem;">
+        <i class="fas fa-chart-line" style="color: var(--accent-green);"></i> Predicciones
+    </h1>
+
+    <!-- Filtros -->
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="?date=today{% if selected_league %}&league={{ selected_league }}{% endif %}"
+            class="btn {% if date_filter == 'today' %}btn-primary{% else %}btn-secondary{% endif %}">
+            Hoy
+        </a>
+        <a href="?date=tomorrow{% if selected_league %}&league={{ selected_league }}{% endif %}"
+            class="btn {% if date_filter == 'tomorrow' %}btn-primary{% else %}btn-secondary{% endif %}">
+            Mañana
+        </a>
+        <a href="?date=week{% if selected_league %}&league={{ selected_league }}{% endif %}"
+            class="btn {% if date_filter == 'week' %}btn-primary{% else %}btn-secondary{% endif %}">
+            Esta Semana
+        </a>
+        <a href="?date=upcoming{% if selected_league %}&league={{ selected_league }}{% endif %}"
+            class="btn {% if date_filter == 'upcoming' %}btn-primary{% else %}btn-secondary{% endif %}">
+            Todos
+        </a>
+    </div>
+</div>
+
+<!-- Filtro por Liga -->
+<div class="card" style="margin-bottom: 1.5rem;">
+    <div class="card-body" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="?date={{ date_filter }}"
+            class="btn {% if not selected_league %}btn-primary{% else %}btn-secondary{% endif %}">
+            Todas las ligas
+        </a>
+        {% for league in leagues %}
+        <a href="?date={{ date_filter }}&league={{ league.id }}"
+            class="btn {% if selected_league == league.id|stringformat:'s' %}btn-primary{% else %}btn-secondary{% endif %}">
+            {{ league.name }}
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Lista de Predicciones -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-futbol"></i> Partidos con Predicción</h3>
+        <span class="badge badge-success">{{ matches|length }} partidos</span>
+    </div>
+    <div class="card-body">
+        {% regroup matches by date as matches_by_date %}
+        {% for date_group in matches_by_date %}
+        <h4
+            style="color: var(--accent-yellow); margin: 1.5rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-color);">
+            <i class="fas fa-calendar"></i> {{ date_group.grouper }}
+        </h4>
+
+        {% for match in date_group.list %}
+        <a href="{% url 'match_detail' match.id %}" class="match-card"
+            style="display: block; text-decoration: none; color: inherit;">
+            <div class="match-teams">
+                <div class="team team-home" style="flex: 1;">
+                    <span>{{ match.home_team.name }}</span>
+                </div>
+                <div style="text-align: center; min-width: 80px;">
+                    <div class="vs">{{ match.time|default:"--:--" }}</div>
+                    <small style="color: var(--text-muted);">{{ match.league.name }}</small>
+                </div>
+                <div class="team team-away" style="flex: 1; justify-content: flex-end;">
+                    <span>{{ match.away_team.name }}</span>
+                </div>
+            </div>
+
+            {% if match.prediction %}
+            <div class="match-info" style="margin-top: 0.75rem;">
+                <div class="odds-container">
+                    <div class="odd-btn">
+                        <div class="odd-label">1</div>
+                        <div class="odd-value">{{ match.prediction.odds_home }}</div>
+                    </div>
+                    <div class="odd-btn">
+                        <div class="odd-label">X</div>
+                        <div class="odd-value">{{ match.prediction.odds_draw }}</div>
+                    </div>
+                    <div class="odd-btn">
+                        <div class="odd-label">2</div>
+                        <div class="odd-value">{{ match.prediction.odds_away }}</div>
+                    </div>
+                    <div class="odd-btn"
+                        style="background: {% if match.prediction.prob_over_25 > 0.6 %}var(--accent-green){% else %}var(--bg-tertiary){% endif %}; {% if match.prediction.prob_over_25 > 0.6 %}color: var(--bg-primary);{% endif %}">
+                        <div class="odd-label">O2.5</div>
+                        <div class="odd-value"
+                            style="{% if match.prediction.prob_over_25 > 0.6 %}color: var(--bg-primary);{% endif %}">{{
+                            match.prediction.prob_over_25|floatformat:0 }}%</div>
+                    </div>
+                    <div class="odd-btn"
+                        style="background: {% if match.prediction.prob_btts_yes > 0.55 %}var(--accent-green){% else %}var(--bg-tertiary){% endif %}; {% if match.prediction.prob_btts_yes > 0.55 %}color: var(--bg-primary);{% endif %}">
+                        <div class="odd-label">BTTS</div>
+                        <div class="odd-value"
+                            style="{% if match.prediction.prob_btts_yes > 0.55 %}color: var(--bg-primary);{% endif %}">
+                            {{ match.prediction.prob_btts_yes|floatformat:0 }}%</div>
+                    </div>
+                </div>
+            </div>
+
+            {% if match.prediction.recommended_bet %}
+            <div style="margin-top: 0.75rem;">
+                <span class="recommendation">💡 {{ match.prediction.recommended_bet }}</span>
+            </div>
+            {% endif %}
+            {% endif %}
+        </a>
+        {% endfor %}
+        {% empty %}
+        <p style="color: var(--text-muted); text-align: center; padding: 3rem;">
+            <i class="fas fa-futbol" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+            No hay partidos programados con los filtros seleccionados.<br>
+            <a href="{% url 'home' %}" style="color: var(--accent-green);">Añadir una liga</a> para ver predicciones.
+        </p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
